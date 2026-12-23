@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>SyncFlix</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><b>▶</b> SyncFlix <small>Beta 01</small></header>
+<section id="lobby">
+<h1>Una película.<br>Dos pantallas.</h1>
+<p>Abre el mismo episodio en ambos equipos y ponlo en pausa.</p>
+<label><input type="checkbox" id="shared" checked> Ambos pueden controlar el video</label>
+<button id="create">Crear sala</button>
+<hr>
+<label for="code">¿Te invitaron?</label>
+<input id="code" maxlength="200" placeholder="Pega el código de sala" autocomplete="off" spellcheck="false">
+<button id="join" class="secondary">Unirme</button>
+</section>
+<section id="room" hidden>
+<h1 id="role"></h1>
+<label for="invite">Código privado</label>
+<input readonly id="invite">
+<button id="copy">Copiar código</button>
+<p id="mode"></p>
+<p>Mantén esta ventana abierta. Puedes minimizarla y volver al video.</p>
+<button id="leave" class="secondary">Salir de la sala</button>
+</section>
+<footer role="status" id="status">Comprobando Netflix…</footer>
+<p class="fine">Solo con personas de confianza. WebRTC puede revelar tu IP a la otra persona. Usamos ntfy y STUN de Google para conectar.</p>
+</main><script type="module" src="room.js"></script></html>

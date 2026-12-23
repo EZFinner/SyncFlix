@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><h1>SyncFlix · WebRTC</h1><pre id="log"></pre>
+<script type="module">
+import {connect} from '../extension/link.js'
+import {makeCode} from '../extension/core.js'
+import {session} from '../extension/session.js'
+const log = text => document.querySelector('#log').textContent += text+'\n'
+// Local signaling only. Two tabs use real WebRTC data channels.
+const bus = new BroadcastChannel('sf-test')
+window.WebSocket = class {
+  constructor(){
+    bus.onmessage = e => this.onmessage(e)
+    setTimeout(()=>this.onmessage({data:'{"event":"open"}'}),10)
+  }
+  close(){bus.onmessage = null}
+}
+window.fetch = async (_,opts) => {
+  bus.postMessage(JSON.stringify({event:'message',message:opts.body}))
+  return {ok:true}
+}
+const host = !location.hash
+const code = host ? makeCode() : location.hash.slice(1)
+if(host){
+  const a = document.createElement('a')
+  a.href='#'+code
+  a.target='_blank'
+  a.textContent='Abrir invitado'
+  document.body.append(a)
+}
+let state = {id:'55',paused:!host,time:host?40:0}
+await connect(code,host,log,dc=>{
+  log('WebRTC conectado')
+  let tested = false
+  const event = session(dc,host,true,async()=>state,async cmd=>{
+    state = {...state,paused:cmd.paused,time:cmd.seek??state.time}
+    if(!host && !tested && !state.paused && Math.abs(state.time-40)<1){
+      tested = true
+      log('PASS · reproducción y salto')
+      setTimeout(()=>{state.paused=true;event(state)},100)
+    }
+    if(host && state.paused) log('PASS · pausa inversa')
+    return true
+  },()=>{},()=>{})
+},{iceServers:[]})
+</script>

@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "SyncFlix",
+  "version": "0.1.0",
+  "description": "Sincronización de Netflix para dos personas por WebRTC.",
+  "action": {
+    "default_title": "Abrir SyncFlix"
+  },
+  "background": {
+    "service_worker": "open.js"
+  },
+  "host_permissions": [
+    "https://ntfy.sh/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
+      "world": "MAIN",
+      "js": [
+        "seek.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
+      "js": [
+        "player.js"
+      ]
+    }
+  ]
+}
