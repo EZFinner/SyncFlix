@@ -1,12 +1,12 @@
 import {valid,plan} from './core.js'
 
-export function session(dc, host, shared, read, apply, status, mode) {
-  let delay = 0, busy = false, pending, lastEvent = -Infinity
+export function session(dc, host, shared, read, apply, status, mode, follow) {
+  let target, delay = 0, busy = false, pending, lastEvent = -Infinity
   const send = msg => {
     if (dc.readyState === 'open' && dc.bufferedAmount < 16384) dc.send(JSON.stringify(msg))
   }
   function localEvent(state) {
-    if (!valid(state) || busy || !(host || shared)) return
+    if ((!host && follow && state?.id !== target) || !valid(state) || busy || !(host || shared)) return
     lastEvent = performance.now()
     send({state,shared})
   }
@@ -16,6 +16,10 @@ export function session(dc, host, shared, read, apply, status, mode) {
     try {
       const local = await read()
       if (dc.readyState !== 'open') return
+      if (!host && follow) {
+        target = remote.id
+        if (!await follow(remote.id,local)) return
+      }
       const command = plan(local, remote, delay)
       if (!command) { status('Abre el mismo episodio en ambos equipos.'); return }
       if (command.id && !(await apply(command))) {
@@ -38,6 +42,10 @@ export function session(dc, host, shared, read, apply, status, mode) {
       delay = Math.max(0, Math.min(1,(performance.now()-msg.pong)/2000))
       return
     }
+    if (msg.wait && !host) {
+      status('En sala · el anfitrión está eligiendo')
+      return
+    }
     if (!valid(msg.state)) return
     if (!host) { shared = msg.shared === true; mode(shared) }
     if (host && !shared) return
@@ -51,7 +59,10 @@ export function session(dc, host, shared, read, apply, status, mode) {
       if (valid(state)) {
         send({state,shared,beat:true})
         status('En línea · ' + Math.round(delay * 2000) + ' ms de ida y vuelta')
-      } else status('Abre el reproductor de Netflix.')
+      } else {
+        send({wait:true})
+        status('En sala · elige una película en Netflix o prueba tu suerte')
+      }
     }
   }
   const timer = setInterval(tick,2000)

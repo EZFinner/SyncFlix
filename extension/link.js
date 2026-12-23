@@ -19,7 +19,7 @@ export async function connect(code, host, status, ready, options = {}) {
       done = true
       clearTimeout(timer)
       clearTimeout(grace)
-      clearTimeout(hello)
+      clearInterval(hello)
       socket.close()
       channel?.close()
       pc.close()
@@ -44,6 +44,7 @@ export async function connect(code, host, status, ready, options = {}) {
       dc.onopen = () => {
         if (done) return
         connected = true
+        clearInterval(hello)
         failures = 0
         clearTimeout(timer)
         socket.close()
@@ -80,9 +81,9 @@ export async function connect(code, host, status, ready, options = {}) {
         if (envelope.event === 'open') {
           clearTimeout(timer)
           if (!host) {
-            timer = setTimeout(() => retry('Sin respuesta'), 30000)
+            timer = setTimeout(() => retry('Sin respuesta. Revisa el código y la ventana del anfitrión'), 30000)
             await publish({type:'hello'})
-            hello = setTimeout(() => {
+            hello = setInterval(() => {
               if (!peer && !done) publish({type:'hello'}).catch(() => retry('Sin respuesta'))
             }, 6000)
           }
@@ -100,6 +101,7 @@ export async function connect(code, host, status, ready, options = {}) {
         } else if (data.to === me && typeof data.sdp === 'string' && !/^m=(audio|video)/m.test(data.sdp)) {
           if (!host && !peer && data.type === 'offer') {
             peer = data.from
+            clearInterval(hello)
             status('Conectando…')
             await pc.setRemoteDescription(data)
             await describe()

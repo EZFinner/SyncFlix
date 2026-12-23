@@ -5,6 +5,6 @@ chrome.action.onClicked.addListener(async tab => {
     await chrome.tabs.update(existing.id, {active:true})
     await chrome.windows.update(existing.windowId, {focused:true})
   } else {
-    await chrome.windows.create({url, type:'popup', width:410, height:580})
+    await chrome.windows.create({url, type:'popup', width:424, height:730})
   }
 })
